@@ -31,13 +31,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Glassmorphism header bar */}
           <header className="w-full px-4 py-3 bg-white/70 dark:bg-gray-900/70 shadow-lg backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex items-center justify-between sticky top-0 z-30">
             <span className="text-xl font-extrabold tracking-tight text-blue-700 dark:text-blue-300 drop-shadow-sm select-none">Fleet<span className="text-primary">Pro</span></span>
-            <nav className="hidden md:flex gap-6 text-base font-medium">
-              <a href="/dashboard" className="hover:text-primary transition-colors">Dashboard</a>
-              <a href="/drivers" className="hover:text-primary transition-colors">Drivers</a>
-              <a href="/vehicles" className="hover:text-primary transition-colors">Vehicles</a>
-              <a href="/trips" className="hover:text-primary transition-colors">Trips</a>
-              <a href="/logs" className="hover:text-primary transition-colors">Logs</a>
-            </nav>
+            <div className="flex items-center">
+              <nav className="hidden md:flex gap-6 text-base font-medium">
+                <a href="/dashboard" className="hover:text-primary transition-colors">Dashboard</a>
+                <a href="/drivers" className="hover:text-primary transition-colors">Drivers</a>
+                <a href="/vehicles" className="hover:text-primary transition-colors">Vehicles</a>
+                <a href="/trips" className="hover:text-primary transition-colors">Trips</a>
+                <a href="/logs" className="hover:text-primary transition-colors">Logs</a>
+              </nav>
+              {/* Logout button only appears if logged in */}
+              <div className="ml-2">
+                <Providers>
+                  {/* @ts-expect-error Server Component import */}
+                  <import src="@/components/auth/LogoutButton" />
+                </Providers>
+              </div>
+            </div>
           </header>
           <main className="flex-1 flex flex-col items-center justify-center w-full px-2 sm:px-4 py-6">
             <Providers>

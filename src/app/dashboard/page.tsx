@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/lib/auth-config";
 import AdminDashboard from "@/components/dashboard/AdminDashboard";
 import DriverDashboard from "@/components/dashboard/DriverDashboard";
 

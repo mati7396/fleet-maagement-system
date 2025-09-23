@@ -1,5 +1,8 @@
+"use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import ReportMaintenanceForm from "../vehicles/ReportMaintenanceForm";
+import DriverAddTripForm from "../trips/DriverAddTripForm";
 
 const nextTrip = {
   id: "TRIP-124",
@@ -70,6 +73,10 @@ export default function DriverDashboard() {
         <div className="text-base"><span className="font-medium">Plate:</span> {assignedVehicle.plate}</div>
         <Link href="/vehicles" className="btn btn-primary mt-2 w-full sm:w-auto">Vehicle Info</Link>
       </div>
+      {/* Report Maintenance Form */}
+      <div className="mb-6">
+        <ReportMaintenanceForm vehicleId={assignedVehicle.id} />
+      </div>
       {/* Trip History Table */}
       <div className="glass rounded-xl shadow-lg p-4 mb-6">
         <h2 className="font-semibold mb-2 text-lg">Trip History</h2>
@@ -103,6 +110,10 @@ export default function DriverDashboard() {
           <div><span className="font-medium">Role:</span> Driver</div>
         </div>
         <Link href="/profile" className="btn btn-primary mt-2 w-full sm:w-auto">Edit Profile</Link>
+      </div>
+      {/* Driver Add Trip Form */}
+      <div className="mb-6">
+        <DriverAddTripForm />
       </div>
       {/* Sticky Action Bar for Mobile */}
       {showBar && (

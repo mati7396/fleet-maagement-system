@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { authOptions } from "../../lib/auth";
+import { authOptions } from "@/lib/auth-config";
 import ProfileForm from "../../components/profile/ProfileForm";
 
 type SessionUser = { role: string };

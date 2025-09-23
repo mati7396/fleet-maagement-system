@@ -1,18 +1,14 @@
+"use client";
 import { useState, useEffect } from "react";
+import AddVehicleForm from "./AddVehicleForm";
 import EmptyState from "../ui/EmptyState";
 
 type Vehicle = {
   id: string;
   model: string;
-  plate: string;
-  status: "active" | "maintenance" | "inactive";
+  plateNumber: string;
+  status: string;
 };
-
-const mockVehicles: Vehicle[] = [
-  { id: "1", model: "Ford Transit 2023", plate: "XYZ-1234", status: "active" },
-  { id: "2", model: "Mercedes Sprinter", plate: "ABC-5678", status: "maintenance" },
-  { id: "3", model: "Toyota Hiace", plate: "HIJ-9012", status: "inactive" },
-];
 
 function StatusBadge({ status }: { status: Vehicle["status"] }) {
   const color =
@@ -38,13 +34,26 @@ function SkeletonRow() {
 
 export default function VehiclesTable() {
   const [vehicles, setVehicles] = useState<Vehicle[] | null>(null);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    setTimeout(() => setVehicles(mockVehicles), 900);
-  }, []);
+    async function fetchVehicles() {
+      const res = await fetch("/api/vehicles?page=1&pageSize=100");
+      if (res.ok) {
+        const data = await res.json();
+        setVehicles(data.data || []);
+      } else {
+        setVehicles([]);
+      }
+    }
+    fetchVehicles();
+  }, [refresh]);
 
   return (
     <section aria-labelledby="vehicles-heading" className="w-full max-w-2xl mx-auto">
       <h1 id="vehicles-heading" className="text-2xl font-extrabold mb-4 tracking-tight">Manage Vehicles</h1>
+      <div className="mb-6">
+        <AddVehicleForm onSuccess={() => setRefresh(r => r + 1)} />
+      </div>
       <div className="glass p-0 overflow-x-auto rounded-xl shadow-lg">
         {/* Desktop Table */}
         <table className="hidden md:table w-full text-sm">
@@ -61,8 +70,8 @@ export default function VehiclesTable() {
                 ? vehicles.map((vehicle) => (
                     <tr key={vehicle.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-blue-50/40 dark:hover:bg-blue-900/20 transition">
                       <td className="py-2 px-2 font-medium">{vehicle.model}</td>
-                      <td className="py-2 px-2">{vehicle.plate}</td>
-                      <td className="py-2 px-2"><StatusBadge status={vehicle.status} /></td>
+                      <td className="py-2 px-2">{vehicle.plateNumber}</td>
+                      <td className="py-2 px-2"><StatusBadge status={vehicle.status as Vehicle["status"]} /></td>
                     </tr>
                   ))
                 : (
@@ -89,7 +98,7 @@ export default function VehiclesTable() {
                       <span className="font-semibold text-base">{vehicle.model}</span>
                       <StatusBadge status={vehicle.status} />
                     </div>
-                    <div className="text-xs text-muted-foreground mb-1">{vehicle.plate}</div>
+                    <div className="text-xs text-muted-foreground mb-1">{vehicle.plateNumber}</div>
                   </div>
                 ))
               : <EmptyState

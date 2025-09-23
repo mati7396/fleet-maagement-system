@@ -1,4 +1,6 @@
+"use client";
 import { useState, useEffect } from "react";
+import AddDriverForm from "./AddDriverForm";
 import EmptyState from "../ui/EmptyState";
 
 type Driver = {
@@ -7,12 +9,6 @@ type Driver = {
   email: string;
   status: "active" | "inactive";
 };
-
-const mockDrivers: Driver[] = [
-  { id: "1", name: "John Doe", email: "john@fleet.com", status: "active" },
-  { id: "2", name: "Jane Smith", email: "jane@fleet.com", status: "inactive" },
-  { id: "3", name: "Alex Lee", email: "alex@fleet.com", status: "active" },
-];
 
 function StatusBadge({ status }: { status: Driver["status"] }) {
   const color =
@@ -34,15 +30,37 @@ function SkeletonRow() {
   );
 }
 
+
 export default function DriversTable() {
   const [drivers, setDrivers] = useState<Driver[] | null>(null);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    setTimeout(() => setDrivers(mockDrivers), 900);
-  }, []);
+    async function fetchDrivers() {
+      const res = await fetch("/api/drivers?page=1&pageSize=100");
+      if (res.ok) {
+        const data = await res.json();
+        type DriverApi = { user: { id: string; name: string; email: string } };
+        setDrivers(
+          (data.data as DriverApi[] || []).map((d) => ({
+            id: d.user.id,
+            name: d.user.name,
+            email: d.user.email,
+            status: "active", // You can update this if you have a real status field
+          }))
+        );
+      } else {
+        setDrivers([]);
+      }
+    }
+    fetchDrivers();
+  }, [refresh]);
 
   return (
     <section aria-labelledby="drivers-heading" className="w-full max-w-2xl mx-auto">
       <h1 id="drivers-heading" className="text-2xl font-extrabold mb-4 tracking-tight">Manage Drivers</h1>
+      <div className="mb-6">
+        <AddDriverForm onSuccess={() => setRefresh(r => r + 1)} />
+      </div>
       <div className="glass p-0 overflow-x-auto rounded-xl shadow-lg">
         {/* Desktop Table */}
         <table className="hidden md:table w-full text-sm">

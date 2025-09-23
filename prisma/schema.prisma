@@ -1,9 +1,21 @@
+model Maintenance {
+  id            String   @id @default(uuid())
+  vehicleId     String
+  vehicle       Vehicle @relation(fields: [vehicleId], references: [id])
+  description   String
+  date          DateTime
+  reportedById  String
+  reportedBy    User    @relation("ReportedMaintenances", fields: [reportedById], references: [id])
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+  updatedAt     DateTime @updatedAt @db.Timestamp(6)
+}
 // Prisma schema for Fleet Management System
 // Neon Postgres
 
 generator client {
   provider = "prisma-client-js"
 }
+// prisma/schema.prisma
 // prisma/schema.prisma
 datasource db {
   provider  = "postgresql"
@@ -24,6 +36,7 @@ model User {
   activityLogs  ActivityLog[]
   trips         Trip[]   @relation("DriverTrips")
   assignedVehicles Vehicle[] @relation("AssignedVehicles")
+  reportedMaintenances Maintenance[] @relation("ReportedMaintenances")
 }
 
 enum Role {
@@ -58,6 +71,7 @@ model Vehicle {
   createdAt       DateTime @default(now()) @db.Timestamp(6)
   updatedAt       DateTime @updatedAt @db.Timestamp(6)
   trips           Trip[]
+  maintenances    Maintenance[]
 }
 
 enum VehicleStatus {
